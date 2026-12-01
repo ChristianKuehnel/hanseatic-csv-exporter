@@ -8,8 +8,8 @@ This project is a workaround for the lack of a built-in CSV export for Hanseatic
 
 - **Python library (`hanseatic_export`):** Retrieve and export transactions from another Python application without running a subprocess.
 - **Command-line tool (`hanseatic-export`):** By default, write `transactions.csv` and `transactions.json` to the current directory from a single login and retrieval. Use `--csv` or `--json` to write just one format, or pass both flags to request both explicitly.
-- **CSV:** Standard UTF-8, comma-separated CSV with decimal points and [stable columns and a synthetic example](doc/csv-format.md).
-- **Raw JSON:** The bank's transaction response pages in order, wrapped only in a JSON array to fit in one file. The bank controls the fields and structure inside each page and may change them without notice.
+- **CSV:** Standard UTF-8, comma-separated CSV with a [stable 13-column contract and anonymized examples](doc/csv-format.md). Includes columns for `transaction_type` and `credit_debit_key` so spreadsheets can separate card purchases from bank settlement entries.
+- **Raw JSON:** The bank's transaction response pages in order, wrapped only in a JSON array to fit in one file. The bank controls the fields and structure inside each page and may change them without notice. See [bank-api-fields.md](doc/bank-api-fields.md) for every JSON field and an [anonymized example](doc/anonymized-example.json).
 
 ## Status and installation
 
@@ -74,14 +74,22 @@ python -m pytest -q
 
 Run `python -m ruff format .` to fix formatting, or `python -m ruff check --fix .` to apply safe lint fixes. The [CI workflow](.github/workflows/ci.yml) checks formatting, lints Python, and runs offline tests on pull requests targeting `main`; tests cover Python 3.11–3.14. To enforce the merge gate, once the workflow has run on GitHub, configure a branch ruleset for `main` and add **PR gate** as a required status check. This single check requires formatting, linting, and every test job to pass.
 
-See the [implementation brief](doc/hanseatic-opencode-prompt.md) for the design.
+## Documentation
+
+| File | Purpose |
+|---|---|
+| [Transaction CSV format](doc/csv-format.md) | Column contract, type, source JSON field, synthetic examples, and spreadsheet safety rules. |
+| [Bank API JSON fields](doc/bank-api-fields.md) | Every field the bank returns in the enriched transaction response, its type, and notes on availability per row type. |
+| [Anonymized example](doc/anonymized-example.json) | Made-up but structurally identical example covering all transaction types. |
+| [Protocol notes](docs/protocol.md) | Observed HTTP routes and request/response patterns from SyncusGnampfus, with uncertainties. |
+| [Implementation brief](doc/hanseatic-opencode-prompt.md) | Original design specification for the exporter. |
 
 ## Acknowledgments
 
-Thanks to the maintainers and contributors of these projects for figuring out Hanseatic Bank’s unofficial protocol and sharing their work:
+Thanks to the maintainers and contributors of these projects for figuring out Hanseatic Bank's unofficial protocol and sharing their work:
 
 - [SyncusGnampfus](https://github.com/gnampf1/SyncusGnampfus), a Hibiscus plugin and our primary reference for authentication and transaction retrieval. Its README reports testing with AWA7, not GenialCard.
-- [moneymoney-hanseaticbank](https://github.com/davyd15/moneymoney-hanseaticbank), David Lemke’s MoneyMoney extension and a secondary reference for the API host and approval flows.
+- [moneymoney-hanseaticbank](https://github.com/davyd15/moneymoney-hanseaticbank), David Lemke's MoneyMoney extension and a secondary reference for the API host and approval flows.
 
 ## Privacy
 
