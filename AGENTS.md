@@ -2,7 +2,7 @@
 
 ## Scope
 
-- This repository is a documentation-only scaffold. Do not start implementation until explicitly asked.
+- Keep changes within the scope of the user's request.
 - When implementation is authorized, follow [`doc/hanseatic-opencode-prompt.md`](doc/hanseatic-opencode-prompt.md). Preserve it as the project brief unless asked to update it.
 - Keep the README explicit that this project is AI-generated, unofficial, and not affiliated with Hanseatic Bank. Do not claim GenialCard compatibility based on reference code or mocked tests.
 
