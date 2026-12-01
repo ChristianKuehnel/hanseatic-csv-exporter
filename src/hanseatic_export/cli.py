@@ -41,6 +41,12 @@ def _secret(prompt):
 
 
 def _credentials():
+    user = os.environ.get("HANSEATIC_USER")
+    password = os.environ.get("HANSEATIC_PASSWORD")
+    if user is not None and password is not None:
+        return user.strip(), password
+    if user is not None or password is not None:
+        raise ExportError("Both HANSEATIC_USER and HANSEATIC_PASSWORD must be set, or neither.")
     if not sys.stdin.isatty():
         raise ExportError("Run from an interactive terminal to sign in.")
     return _ask("Login ID: ").strip(), _secret("Password: ")

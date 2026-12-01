@@ -41,6 +41,12 @@ hanseatic-export --json --output -        # raw JSON on stdout
 
 Approve login in the official Hanseatic app when prompted, or enter the bank's SMS TAN at the hidden prompt. `--all` may require a separate approval to access older history. Otherwise, when the bank requires that approval the exporter writes the available history and warns on stderr. No-more-pages does not imply lifetime coverage. Timeouts default to 20 seconds for HTTP and 120 seconds for approval; the pagination limit is 100 pages total, including any pre-approval pass. See `--help` to override them.
 
+For scripted or automated use, avoid `--password` flags (visible in process listings) and set `HANSEATIC_USER` and `HANSEATIC_PASSWORD` as environment variables instead. Both must be set or neither; otherwise the exporter falls back to interactive prompts.
+
+```sh
+HANSEATIC_USER="user@example.test" HANSEATIC_PASSWORD="secret" hanseatic-export
+```
+
 ## Python integration
 
 The public API is `Client`, `TransactionResult`, `ExportError`, `export_csv`, `export_json`, and `CSV_COLUMNS`. The serializers return UTF-8 bytes and do not write files. A calling application provides its own callbacks and account selection:
