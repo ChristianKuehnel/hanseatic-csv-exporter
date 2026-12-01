@@ -6,7 +6,7 @@ This project is a workaround for the lack of a built-in CSV export for Hanseatic
 
 ## Quickstart
 
-The exporter is implemented and tested with mocked HTTP only. GenialCard is the intended target, but compatibility has not been verified with a live account. The unofficial API may change without notice.
+The exporter was manually tested successfully with one Hanseatic Bank GenialCard account. Automated tests use mocked HTTP and do not contact the bank. The unofficial API may change without notice.
 
 Install from source with Python 3.11 or newer. On macOS or Linux:
 
@@ -20,9 +20,9 @@ hanseatic-export --help
 hanseatic-export
 ```
 
-Enter your login ID and password in the terminal and follow any bank approval prompts. The command writes `transactions.csv` and `transactions.json` in the current directory without replacing existing files. The [CLI guide](doc/cli.md) covers Windows setup, selecting formats, supplying credentials, and troubleshooting.
+Enter your login ID and password in the terminal and follow any bank approval prompts. The command writes `transactions.csv` and `transactions.json` in the current directory without replacing existing files. The [CLI guide](https://github.com/ChristianKuehnel/hanseatic-csv-exporter/blob/main/doc/cli.md) covers Windows setup, selecting formats, supplying credentials, and troubleshooting.
 
-Use the [Python library guide](doc/python-library.md) to start with a runnable offline example or integrate account discovery and exports into an application.
+Use the [Python library guide](https://github.com/ChristianKuehnel/hanseatic-csv-exporter/blob/main/doc/python-library.md) to start with a runnable offline example or integrate account discovery and exports into an application.
 
 ## Development
 
@@ -35,19 +35,22 @@ python -m ruff check .
 python -m pytest -q
 ```
 
-Run `python -m ruff format .` to fix formatting, or `python -m ruff check --fix .` to apply safe lint fixes. The [CI workflow](.github/workflows/ci.yml) checks formatting, lints Python, and runs offline tests on pull requests targeting `main`; tests cover Python 3.11–3.14. To enforce the merge gate, once the workflow has run on GitHub, configure a branch ruleset for `main` and add **PR gate** as a required status check. This single check requires formatting, linting, and every test job to pass.
+Run `python -m ruff format .` to fix formatting, or `python -m ruff check --fix .` to apply safe lint fixes. The [CI workflow](https://github.com/ChristianKuehnel/hanseatic-csv-exporter/blob/main/.github/workflows/ci.yml) checks formatting, lints Python, and runs offline tests on pull requests targeting `main`; tests cover Python 3.11–3.14. To enforce the merge gate, once the workflow has run on GitHub, configure a branch ruleset for `main` and add **PR gate** as a required status check. This single check requires formatting, linting, and every test job to pass.
+
+Maintainers can follow the [release checklist](https://github.com/ChristianKuehnel/hanseatic-csv-exporter/blob/main/doc/releasing.md) to rehearse on TestPyPI and publish to PyPI.
 
 ## Documentation
 
 | File | Purpose |
 |---|---|
-| [Command-line guide](doc/cli.md) | Installation, options, recipes, and troubleshooting. |
-| [Python library guide](doc/python-library.md) | Offline example, authentication callbacks, and public API reference. |
-| [Transaction CSV format](doc/csv-format.md) | Column contract, type, source JSON field, synthetic examples, and spreadsheet safety rules. |
-| [Bank API JSON fields](doc/bank-api-fields.md) | Observed fields in the enriched transaction response and their availability. |
-| [Synthetic JSON example](tests/fixtures/example-pages.json) | Example response pages for trying the serializers without signing in. |
-| [Protocol notes](docs/protocol.md) | Observed HTTP routes and request/response patterns from SyncusGnampfus, with uncertainties. |
-| [Implementation brief](doc/hanseatic-opencode-prompt.md) | Original design specification for the exporter. |
+| [Command-line guide](https://github.com/ChristianKuehnel/hanseatic-csv-exporter/blob/main/doc/cli.md) | Installation, options, recipes, and troubleshooting. |
+| [Python library guide](https://github.com/ChristianKuehnel/hanseatic-csv-exporter/blob/main/doc/python-library.md) | Offline example, authentication callbacks, and public API reference. |
+| [Transaction CSV format](https://github.com/ChristianKuehnel/hanseatic-csv-exporter/blob/main/doc/csv-format.md) | Column contract, type, source JSON field, synthetic examples, and spreadsheet safety rules. |
+| [Bank API JSON fields](https://github.com/ChristianKuehnel/hanseatic-csv-exporter/blob/main/doc/bank-api-fields.md) | Observed fields in the enriched transaction response and their availability. |
+| [Synthetic JSON example](https://github.com/ChristianKuehnel/hanseatic-csv-exporter/blob/main/tests/fixtures/example-pages.json) | Example response pages for trying the serializers without signing in. |
+| [Protocol notes](https://github.com/ChristianKuehnel/hanseatic-csv-exporter/blob/main/docs/protocol.md) | Observed HTTP routes and request/response patterns from SyncusGnampfus, with uncertainties. |
+| [Implementation brief](https://github.com/ChristianKuehnel/hanseatic-csv-exporter/blob/main/doc/hanseatic-opencode-prompt.md) | Original design specification for the exporter. |
+| [Changelog](https://github.com/ChristianKuehnel/hanseatic-csv-exporter/blob/main/CHANGELOG.md) | Release notes. |
 
 ## Acknowledgments
 
@@ -64,4 +67,4 @@ Never commit or share credentials, TANs, session tokens, logs containing account
 
 ## License
 
-[Apache License, Version 2.0](LICENSE).
+[Apache License, Version 2.0](https://github.com/ChristianKuehnel/hanseatic-csv-exporter/blob/main/LICENSE).
