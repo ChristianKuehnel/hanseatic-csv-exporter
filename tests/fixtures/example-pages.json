@@ -1,0 +1,47 @@
+[
+  {
+    "transactions": [
+      {
+        "transactionId": "000101",
+        "date": "06.01.2026",
+        "transactionDate": "05.01.2026",
+        "transactionTime": "12:04",
+        "description": "Example Stationery",
+        "amount": -8.50,
+        "currencyCode": 978,
+        "creditDebitKey": "KARTEN-UMS.",
+        "mcc": "5943",
+        "booked": true
+      },
+      {
+        "transactionId": "000102",
+        "date": "06.01.2026",
+        "description": "Example Books refund",
+        "amount": 3.25,
+        "currencyCode": 978,
+        "creditDebitKey": "KARTEN-UMS.",
+        "booked": true
+      },
+      {
+        "transactionId": "000103",
+        "transactionDate": "07.01.2026",
+        "description": "Example subscription check",
+        "amount": 0,
+        "currencyCode": 978,
+        "creditDebitKey": "KARTEN-UMS.",
+        "booked": false
+      },
+      {
+        "transactionId": "",
+        "date": "07.01.2026",
+        "description": "Kartenabrechnung 12/2025 (example)",
+        "amount": 20.00,
+        "currencyCode": 978,
+        "creditDebitKey": "LS-EINZUG",
+        "booked": true
+      }
+    ],
+    "more": false,
+    "moreWithSCA": false
+  }
+]

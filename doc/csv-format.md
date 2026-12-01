@@ -11,13 +11,13 @@ every JSON field the bank returns.
 
 ## File layout
 
-- UTF-8 encoded, comma-delimited, Unix line endings (`\n`), with a header row
+- UTF-8 encoded, comma-delimited, CRLF record endings (`\r\n`), with a header row
   even when there are no transactions.
 - Standard CSV quoting (RFC 4180): cells containing commas, double quotes, or
   line breaks are enclosed in double quotes; any double quotes inside a quoted
   cell are escaped by doubling them (`""`).
-- One row per included transaction, in the order the bank returned them (newest
-  first within each page). Do not merge records that share a transaction ID or
+- One row per included transaction, in retrieval order, without sorting.
+  The exporter does not merge records that share a transaction ID or
   conflate a pending transaction with its booked counterpart.
 - Use an empty cell when a value is unavailable. Do not substitute zero, guess
   a currency, or infer a booking date from the transaction date.
@@ -32,23 +32,22 @@ The CSV has 13 columns in this fixed order:
 | `booking_date` | `date` | `YYYY-MM-DD` | No (empty when absent) |
 | `transaction_date` | `transactionDate` | `YYYY-MM-DD` | No (empty when absent) |
 | `transaction_time` | `transactionTime` | `HH:MM` or `HH:MM:SS.sss` with optional timezone | No (empty for accounting entries) |
-| `amount` | `amount` | Signed decimal number, dot as separator, no exponent notation | Yes (may be `0` for pending authorisations) |
+| `amount` | `amount` | Signed decimal number, dot as separator, no exponent notation | No (empty when missing or null) |
 | `currency` | `currencyCode` | Numeric ISO 4217 code (e.g. `978` for EUR) | No (empty when bank does not supply it) |
 | `description` | `description` | Plain text string (may include reference codes, amounts, currency) | Yes (empty when absent) |
 | `recipient_name` | `recipientName` | Plain text string | Yes (empty for most card transactions; populated with the cardholder's own name on bank accounting entries) |
 | `status` | `booked` | `booked`, `pending`, or empty | Yes (empty when the bank does not send `booked`) |
 | `credit_debit_key` | `creditDebitKey` | Plain text string | No (empty when the bank does not supply it) |
 | `mcc` | `mcc` | Numeric string (e.g. `5999`) | No (empty when the enrichment provider does not supply it) |
-| `foreign_amount` | `foreignAmount` | Text in European format with comma as decimal separator (e.g. `14,50 EUR`) | No (empty for domestic transactions and accounting entries) |
+| `foreign_amount` | `foreignAmount` | Bank-supplied text (e.g. `14,50 EUR`) | No (empty when absent) |
 | `transaction_type` | Derived from `creditDebitKey` + `amount` | One of four classification strings | Yes |
 
 ### `transaction_id`
 
 Source: `transactionId`. The bank-provided identifier as plain text. The exporter
 does not generate IDs and does not drop leading zeros. For bank accounting
-entries (`LS-EINZUG`), this field is an empty string. The value is safe for
-spreadsheet use; no formula-injection protection is needed because transaction
-IDs contain only digits.
+entries (`LS-EINZUG`), this field is typically empty. Import the column as text
+to preserve leading zeros and avoid spreadsheet rounding.
 
 ### `booking_date`
 
@@ -116,8 +115,8 @@ same way as `description`.
 ### `status`
 
 Source: `booked`. The exporter maps the bank's boolean value to readable text:
-`true` → `booked`, `false` → `pending`, absent → empty string. Settlement rows
-(`LS-EINZUG`) are always booked.
+`true` → `booked`, `false` → `pending`, absent or non-boolean → empty string.
+The same rule applies to settlement rows.
 
 ### `credit_debit_key`
 
@@ -153,11 +152,9 @@ empty MCC.
 
 ### `foreign_amount`
 
-Source: `foreignAmount`. The original purchase amount plus currency symbol in
-European format (comma as decimal separator, e.g. `14,50 EUR`). Present when the
-transaction was authori sed in a currency different from the card's home
-currency and the bank performed conversion. The cell is empty for domestic
-transactions, pending authorisations with `0` amount, and accounting entries.
+Source: `foreignAmount`. The bank's original-amount text, when supplied. It
+may include a decimal comma and a currency code (e.g. `14,50 EUR`). The
+exporter does not parse this text or use it to infer currency conversion.
 
 Because the value contains a comma, CSV quoting is applied automatically by the
 writer (e.g. `"14,50 EUR"`).
@@ -170,20 +167,20 @@ each row into one of four categories:
 | Value | When it applies |
 |---|---|
 | `settlement` | `creditDebitKey` is `LS-EINZUG` (bank accounting entry) |
-| `card_refund` | `creditDebitKey` is `KARTEN-UMS.` and `amount > 0` |
-| `pending_authorisation` | `creditDebitKey` is `KARTEN-UMS.` and `amount == 0` |
-| `card_transaction` | `creditDebitKey` is `KARTEN-UMS.` and `amount < 0` (default) |
+| `card_refund` | Non-settlement row whose amount compares greater than zero |
+| `pending_authorisation` | Non-settlement row whose amount compares equal to zero |
+| `card_transaction` | Other non-settlement rows, including missing amounts |
 
-This column is always present and never empty. It enables spreadsheet filtering
-and aggregation without parsing `credit_debit_key` and `amount` separately.
+Classification compares amounts as floating-point numbers and is independent
+of `status`, which comes from the bank's `booked` field.
 
 ## Spreadsheet safety
 
-For text cells (`transaction_id`, `booking_date`, `description`, `recipient_name`,
-`credit_debit_key`, `foreign_amount`), the exporter prefixes a single quote if
+For text cells (`transaction_id`, `currency`, `description`, `recipient_name`,
+`credit_debit_key`, `mcc`, `foreign_amount`), the exporter prefixes a single quote if
 the cell's first non-whitespace character is `=`, `+`, `-`, or `@`, or if the
-text starts with a tab, carriage return, or newline. This prevents spreadsheet
-applications from interpreting the value as a formula. Numeric cells
+text starts with a tab, carriage return, or newline. This reduces the risk of a
+spreadsheet interpreting the value as a formula. Numeric cells
 (`amount`) and structured date/time cells are never prefixed.
 
 All text cells containing commas, double quotes, or line breaks are enclosed in
@@ -202,7 +199,7 @@ the CSV:
 - `transaction_type`: `card_transaction`, `card_refund`, or `pending_authorisation`.
 - `mcc`: Populated for most merchants.
 - `transaction_time`: Present (authorisation time).
-- `foreign_amount`: Present when bought abroad.
+- `foreign_amount`: Present when the bank provides original-amount text.
 - `creditorID`, `mandateReference`, `recipientIban`, `recipientBic`: Absent
   from the CSV (these are bank-account fields, not card fields).
 
@@ -220,22 +217,19 @@ the CSV:
 
 ## Synthetic example
 
-The following rows are illustrative and do not represent actual bank data.
+The following rows are generated from the
+[synthetic JSON sample](../tests/fixtures/example-pages.json).
 
 ```csv
 transaction_id,booking_date,transaction_date,transaction_time,amount,currency,description,recipient_name,status,credit_debit_key,mcc,foreign_amount,transaction_type
-918273645102938,2026-11-29,2026-11-27,18:05,-12.99,978,"STREAMFLIX *PREMIUM SUB STREAMFLIX.COM 14,50 EUR",,booked,KARTEN-UMS.,7841,"14,50 EUR",card_transaction
-827461093857261,2026-11-27,2026-11-27,14:22,0,978,STREAMFLIX +35316123456,,pending,KARTEN-UMS.,7841,"0 EUR",pending_authorisation
-736451029384756,2026-11-21,2026-11-17,09:33,-78.90,978,MEINMARKT MUNCHEN OS,,booked,KARTEN-UMS.,5411,"78,90 EUR",card_transaction
-847562930184756,2026-11-17,2026-11-15,16:42,-45.50,978,ET Car Hire Paris,,booked,KARTEN-UMS.,7512,"45,50 EUR",card_transaction
-658374920185647,2026-11-12,2026-11-10,21:18,-32.40,978,WWW.AMAZON* M729D3K81 LUXEMBOURG,,booked,KARTEN-UMS.,5999,"32,40 EUR",card_transaction
-658374920185648,2026-11-12,2026-11-10,21:20,32.40,978,"WWW.AMAZON* P841F2M93 LUXEMBOURG 32,40 EUR 32,40 EUR",,booked,KARTEN-UMS.,5999,"32,40 EUR",card_refund
-,2026-11-29,2026-11-29,,,978,Kartenabrechnung 11/2026 Hanseatic Bank,Max Mustermann,booked,LS-EINZUG,,,settlement
+000101,2026-01-06,2026-01-05,12:04,-8.50,978,Example Stationery,,booked,KARTEN-UMS.,5943,,card_transaction
+000102,2026-01-06,,,3.25,978,Example Books refund,,booked,KARTEN-UMS.,,,card_refund
+000103,,2026-01-07,,0,978,Example subscription check,,pending,KARTEN-UMS.,,,pending_authorisation
+,2026-01-07,,,20.00,978,Kartenabrechnung 12/2025 (example),,booked,LS-EINZUG,,,settlement
 ```
 
-The example above shows all five transaction types. The last row is an
-accounting-settlement entry with an empty `transaction_id`, the cardholder's
-name as `recipient_name`, and a `transaction_type` of `settlement`.
+The example shows all four transaction types. The last row is a statement
+settlement with an empty `transaction_id` and `transaction_type=settlement`.
 
 ## Unexported bank fields
 
