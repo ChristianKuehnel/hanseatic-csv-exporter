@@ -6,7 +6,19 @@ import stat
 import sys
 
 import pytest
-from conftest import PAGE, PASSWORD, USER, accounts, login, page
+from conftest import (
+    ACCOUNTS,
+    PAGE,
+    PASSWORD,
+    TOKEN,
+    USER,
+    accounts,
+    generic_token,
+    login,
+    page,
+    portal,
+)
+from responses import matchers
 
 from hanseatic_export.cli import main
 
@@ -109,3 +121,61 @@ def test_rejects_booked_filter_with_json(http, terminal):
         main(["--booked-only"])
     assert caught.value.code == 2
     assert not http.calls
+
+
+def test_env_vars_skip_interactive_auth(http, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "stdin", io.StringIO())
+    monkeypatch.setattr("getpass.getpass", lambda prompt, stream: "should-not-call")
+    monkeypatch.setenv("HANSEATIC_USER", "env@example.test")
+    monkeypatch.setenv("HANSEATIC_PASSWORD", "env-secret")
+    portal(http)
+    generic_token(http)
+    http.post(
+        TOKEN,
+        json={"access_token": "env-user-fake"},
+        match=[
+            matchers.header_matcher({"Authorization": "Basic ZmFrZQ=="}),
+            matchers.urlencoded_params_matcher(
+                {
+                    "grant_type": "hbSCACustomPassword",
+                    "loginId": "env@example.test",
+                    "password": "env-secret",
+                }
+            ),
+        ],
+    )
+    http.get(
+        ACCOUNTS,
+        json=[{"customerNumber": "env@example.test", "accountNumber": "123"}],
+        match=[
+            matchers.header_matcher({"Authorization": "Bearer env-user-fake"}),
+            matchers.query_param_matcher({"skipCache": "false"}),
+        ],
+    )
+    tx = {"transactionId": "env-tx", "amount": -42, "booked": True}
+    http.get(
+        PAGE,
+        json={"transactions": [tx], "moreWithSCA": False},
+        match=[
+            matchers.header_matcher({"Authorization": "Bearer env-user-fake"}),
+            matchers.query_param_matcher(
+                {"page": "1", "withReservations": "true", "withEnrichments": "true"}
+            ),
+        ],
+    )
+    assert main(["--overwrite", "--output-dir", str(tmp_path)]) == 0
+    assert "Login ID" not in capsys.readouterr().err
+    assert (
+        list(csv.DictReader((tmp_path / "transactions.csv").read_text().splitlines()))[0]["amount"]
+        == "-42"
+    )
+
+
+@pytest.mark.parametrize("var", ["HANSEATIC_USER", "HANSEATIC_PASSWORD"])
+def test_partial_env_vars_error(http, tmp_path, monkeypatch, capsys, var):
+    other = "HANSEATIC_PASSWORD" if var == "HANSEATIC_USER" else "HANSEATIC_USER"
+    monkeypatch.setenv(var, "set")
+    monkeypatch.delenv(other, raising=False)
+    portal(http)
+    assert main(["--overwrite", "--output-dir", str(tmp_path)]) == 1
+    assert "Both HANSEATIC_USER and HANSEATIC_PASSWORD must be set" in capsys.readouterr().err

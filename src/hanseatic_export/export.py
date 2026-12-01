@@ -18,7 +18,29 @@ CSV_COLUMNS = (
     "description",
     "recipient_name",
     "status",
+    "credit_debit_key",
+    "mcc",
+    "foreign_amount",
+    "transaction_type",
 )
+
+
+def _classify(row):
+    """Derive a human-friendly transaction type from the bank's classification."""
+    key = row.get("creditDebitKey") or ""
+    if key == "LS-EINZUG":
+        return "settlement"
+    amount = row.get("amount")
+    if amount is not None:
+        try:
+            numeric = float(amount) if not isinstance(amount, Decimal) else float(amount)
+            if numeric > 0:
+                return "card_refund"
+            if numeric == 0:
+                return "pending_authorisation"
+        except (ValueError, OverflowError):
+            pass
+    return "card_transaction"
 
 
 def export_json(pages):
@@ -70,6 +92,8 @@ def _time(value):
 def _amount(value):
     if value is None:
         return ""
+    if isinstance(value, float):
+        value = Decimal(str(value))
     if isinstance(value, str) and re.fullmatch(
         r"[+-]?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?", value
     ):
@@ -103,10 +127,14 @@ def export_csv(pages, *, booked_only=False):
                     _date(row.get("transactionDate")),
                     _time(row.get("transactionTime")),
                     _amount(row.get("amount")),
-                    "",
+                    _text(row.get("currencyCode")),
                     _text(row.get("description")),
                     _text(row.get("recipientName")),
                     "booked" if booked is True else "pending" if booked is False else "",
+                    _text(row.get("creditDebitKey")),
+                    _text(row.get("mcc")),
+                    _text(row.get("foreignAmount")),
+                    _classify(row),
                 )
             )
     return out.getvalue().encode("utf-8")

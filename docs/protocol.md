@@ -19,7 +19,11 @@ Primary source: [SyncusGnampfus at `c9afb070911cda5fea27beec91a90274d011f1c3`](h
 
 `more` continues ordinary pagination. If only `moreWithSCA` is set, the default result is limited; `--all` requests approval and restarts at page 1, discarding the pre-approval pass. Absent flags default to false as in the reference; malformed flags, repeated data pages, empty continuation pages, and a second history gate after approval are errors. The page limit covers both passes.
 
-The primary job (269–346, 452–473) uses `date`, `transactionDate`, `transactionTime`, `amount`, `booked`, `transactionId`, `description` and `recipientName`, among others. This exporter leaves currency blank because no matching amount currency field was verified. Upstream matches records by ID plus amount, sometimes falling back to dates and description (shared job, 272–327). The exporter preserves all records including identical individual rows; it does not apply the upstream deduplication rules. Explicit boolean `booked` values map to booked/pending; unknown status stays blank.
+The primary job (269–346, 452–473) uses `date`, `transactionDate`, `transactionTime`, `amount`, `booked`, `transactionId`, `description` and `recipientName`, among others. The exporter exports `currencyCode` from the bank's response (typically `978` for EUR) and the enriched merchant data (`mcc`, `merchantName`, `location`) at the top level. It also exports `creditDebitKey`, `foreignAmount`, and derives `transaction_type` for each row. Upstream matches records by ID plus amount, sometimes falling back to dates and description (shared job, 272–327). The exporter preserves all records including identical individual rows; it does not apply the upstream deduplication rules. Explicit boolean `booked` values map to booked/pending; unknown status stays blank.
+
+## Enrichment provider
+
+The enriched transaction endpoint adds merchant identification and location data from Snowdrop. Fields such as `merchantData`, `merchantName`, `location`, `city`, `country`, and `mcc` are populated by this provider. Snowdrop identifiers (`merchantData.id`, `merchantData.img`, `merchantData.categoryImg`) are internal and not part of the CSV contract. See [bank-api-fields.md](doc/bank-api-fields.md) for the full field inventory and [csv-format.md](doc/csv-format.md) for the CSV column mapping.
 
 ## Uncertainties and attribution
 
