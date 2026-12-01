@@ -7,13 +7,15 @@ This project is a planned workaround for the lack of a built-in CSV export for H
 ## Planned interfaces and formats
 
 - **Python library (`hanseatic_export`):** Retrieve and export transactions from another Python application without running a subprocess.
-- **Command-line tool (`hanseatic-export`):** Run an interactive export from a terminal using the same library.
-- **CSV:** A spreadsheet-friendly table with documented, stable columns.
+- **Command-line tool (`hanseatic-export`):** By default, write `transactions.csv` and `transactions.json` to the current directory from a single login and retrieval. Use `--csv` or `--json` to write just one format, or pass both flags to request both explicitly.
+- **CSV:** Standard UTF-8, comma-separated CSV with decimal points and [stable columns and a synthetic example](doc/csv-format.md).
 - **Raw JSON:** The bank's transaction response pages in order, wrapped only in a JSON array to fit in one file. The bank controls the fields and structure inside each page and may change them without notice.
 
 ## Status
 
 Repository setup only. There is no working exporter to install or run. GenialCard is the intended target, but compatibility has not been verified. The planned tool would use an unofficial API that may change without notice.
+
+The first release will focus on transaction export, without balance lookup, and will be installable from GitHub. PyPI publishing is deferred.
 
 See the [implementation brief](doc/hanseatic-opencode-prompt.md) for the proposed behavior.
 
