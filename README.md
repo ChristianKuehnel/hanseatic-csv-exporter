@@ -8,14 +8,12 @@ This project is a workaround for the lack of a built-in CSV export for Hanseatic
 
 The exporter was manually tested successfully with one Hanseatic Bank GenialCard account. Automated tests use mocked HTTP and do not contact the bank. The unofficial API may change without notice.
 
-Install from source with Python 3.11 or newer. On macOS or Linux:
+Install [`hanseatic-export` from PyPI](https://pypi.org/project/hanseatic-export/) with Python 3.11 or newer. On macOS or Linux:
 
 ```sh
-git clone https://github.com/ChristianKuehnel/hanseatic-csv-exporter.git
-cd hanseatic-csv-exporter
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install .
+python -m pip install hanseatic-export
 hanseatic-export --help
 hanseatic-export
 ```
@@ -26,7 +24,7 @@ Use the [Python library guide](https://github.com/ChristianKuehnel/hanseatic-csv
 
 ## Development
 
-To run the same checks locally:
+To run the same checks locally, run these commands from a clone of the repository:
 
 ```sh
 python -m pip install -e '.[test,quality]'

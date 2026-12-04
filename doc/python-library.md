@@ -2,16 +2,17 @@
 
 [Back to the README](../README.md)
 
-Install `hanseatic-export` from the checkout using the
-[quickstart](../README.md#quickstart). The distribution uses a hyphen;
-the Python import is `hanseatic_export`.
+With Python 3.11 or newer, run `python -m pip install hanseatic-export` in
+your project's virtual environment to install from
+[PyPI](https://pypi.org/project/hanseatic-export/). The distribution uses a
+hyphen; the Python import is `hanseatic_export`.
 
 ## Try the serializers offline
 
-Run this from the repository root with the package installed. It reads a
-[synthetic sample](../tests/fixtures/example-pages.json) and prints the CSV
-without contacting the bank. Use `Decimal` when reading saved pages to avoid
-converting money to binary floating point.
+Save the [synthetic sample](https://raw.githubusercontent.com/ChristianKuehnel/hanseatic-csv-exporter/v0.1.0/tests/fixtures/example-pages.json)
+as `example-pages.json` and run the example from the directory containing it.
+This prints CSV without contacting the bank. Use `Decimal` when reading saved
+pages to avoid converting money to binary floating point.
 
 ```python
 import json
@@ -20,7 +21,7 @@ from pathlib import Path
 
 from hanseatic_export import export_csv
 
-with Path("tests/fixtures/example-pages.json").open(encoding="utf-8") as file:
+with Path("example-pages.json").open(encoding="utf-8") as file:
     pages = json.load(file, parse_float=Decimal)
 
 print(export_csv(pages).decode("utf-8"), end="")

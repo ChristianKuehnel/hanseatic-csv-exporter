@@ -4,12 +4,13 @@
 
 ## Install and run
 
-Follow the [quickstart](../README.md#quickstart) on macOS or Linux. On Windows,
-clone the repository, open PowerShell in the checkout, and run:
+Install [`hanseatic-export` from PyPI](https://pypi.org/project/hanseatic-export/)
+with Python 3.11 or newer. Follow the [quickstart](../README.md#quickstart) on
+macOS or Linux. On Windows, open PowerShell in your working directory and run:
 
 ```powershell
 py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install .
+.\.venv\Scripts\python.exe -m pip install hanseatic-export
 .\.venv\Scripts\python.exe -m hanseatic_export --help
 ```
 
@@ -99,7 +100,7 @@ an SMS TAN needs a terminal with hidden input, and multiple accounts require
 
 | Symptom | What to check |
 |---|---|
-| Command not found, or login prompts appear despite configured variables | Use the Python executable from the intended virtual environment. Reinstall with `python -m pip install .` from the updated checkout if you installed a non-editable copy. Make sure both variables are exported or injected into that same process. Do not print their values to diagnose this. |
+| Command not found, or login prompts appear despite configured variables | Use the Python executable from the intended virtual environment. Install or update with `python -m pip install --upgrade hanseatic-export` in that environment. Make sure both variables are exported or injected into that same process. Do not print their values to diagnose this. |
 | Output already exists | Choose another output path or use `--overwrite` only if you intend to replace the files. |
 | History limited by bank approval | The current files contain the available history. Use `--all` to request older history; choose a different destination or explicitly allow replacement. |
 | Login, approval, or account discovery fails | Check access and approval in the bank's official portal or app first. If reporting an exporter problem, share only the sanitized error, never account IDs, raw bank responses, or exports. |

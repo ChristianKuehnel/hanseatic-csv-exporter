@@ -82,8 +82,7 @@ update the version and [changelog](../CHANGELOG.md) in a PR before tagging.
    to PyPI without rebuilding them.
 3. In a fresh environment, run `python -m pip install hanseatic-export==0.1.0`
    and `hanseatic-export --help` from outside the checkout. After this works,
-   make the PyPI install command the default in the quickstart and optionally
-   create a GitHub Release from the existing tag using the changelog.
+   optionally create a GitHub Release from the existing tag using the changelog.
 
 The smoke tests do not contact the bank. If a bad release reaches PyPI,
 [yank](https://docs.pypi.org/project-management/yanking/) it and publish a
